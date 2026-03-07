@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>New Post – Campus Lost &amp; Found</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    />
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+        rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+            <i class="bi bi-search-heart"></i> Campus Lost &amp; Found
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-light btn-sm fw-semibold">
+            <i class="bi bi-house"></i> Feed
+        </a>
+    </div>
+</nav>
+
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <!-- Flash -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="mb-4"><i class="bi bi-pencil-square"></i> Create a New Post</h4>
+
+                    <form method="POST" enctype="multipart/form-data" id="postForm">
+
+                        <!-- Title -->
+                        <div class="mb-3">
+                            <label for="title" class="form-label fw-semibold">Item Title <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="title" name="title"
+                                   placeholder="e.g. Black Leather Wallet" required />
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label for="description" class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="description" name="description" rows="4"
+                                      placeholder="Describe the item, where you lost/found it, any identifying marks…" required></textarea>
+                        </div>
+
+                        <!-- Type -->
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Type <span class="text-danger">*</span></label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="type" id="typeLost" value="Lost" required />
+                                    <label class="form-check-label text-danger fw-semibold" for="typeLost">
+                                        <i class="bi bi-exclamation-triangle"></i> Lost
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="type" id="typeFound" value="Found" />
+                                    <label class="form-check-label text-success fw-semibold" for="typeFound">
+                                        <i class="bi bi-check-circle"></i> Found
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Location -->
+                        <div class="mb-3">
+                            <label for="location" class="form-label fw-semibold">Location <span class="text-danger">*</span></label>
+                            <select class="form-select" id="location" name="location" required>
+                                <option value="" disabled selected>Select campus location</option>
+                                {% for loc in locations %}
+                                <option value="{{ loc }}">{{ loc }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Image -->
+                        <div class="mb-3">
+                            <label for="image" class="form-label fw-semibold">Image <span class="text-muted">(optional – jpg, jpeg, png)</span></label>
+                            <input type="file" class="form-control" id="image" name="image" accept=".jpg,.jpeg,.png" />
+                            <div id="imagePreview" class="mt-2"></div>
+                        </div>
+
+                        <!-- Contact -->
+                        <div class="mb-4">
+                            <label for="contact" class="form-label fw-semibold">Contact Info <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="contact" name="contact"
+                                   placeholder="Phone number or email" required />
+                            <div class="form-text">This will be visible to other users so they can reach you.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                            <i class="bi bi-send"></i> Submit Post
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

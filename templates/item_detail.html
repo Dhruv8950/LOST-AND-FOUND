@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ item['title'] }} – Campus Lost &amp; Found</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    />
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+        rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+            <i class="bi bi-search-heart"></i> Campus Lost &amp; Found
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-light btn-sm fw-semibold">
+            <i class="bi bi-arrow-left"></i> Back to Feed
+        </a>
+    </div>
+</nav>
+
+<!-- Flash -->
+<div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+</div>
+
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm detail-card">
+                <div class="card-body p-4">
+
+                    <!-- Badges -->
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        {% if item['type'] == 'Lost' %}
+                        <span class="badge bg-danger fs-6"><i class="bi bi-exclamation-triangle"></i> Lost</span>
+                        {% else %}
+                        <span class="badge bg-success fs-6"><i class="bi bi-check-circle"></i> Found</span>
+                        {% endif %}
+
+                        <span class="badge bg-primary fs-6"><i class="bi bi-geo-alt"></i> {{ item['location'] }}</span>
+
+                        {% if item['status'] == 'Resolved' %}
+                        <span class="badge bg-secondary fs-6"><i class="bi bi-check-all"></i> ✔ Item Returned</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark fs-6"><i class="bi bi-clock-history"></i> Active</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Title -->
+                    <h3 class="fw-bold mb-3">{{ item['title'] }}</h3>
+
+                    <!-- Image -->
+                    <div class="mb-4 text-center">
+                        {% if item['image_path'] %}
+                        <img
+                            src="{{ url_for('static', filename=item['image_path']) }}"
+                            alt="{{ item['title'] }}"
+                            class="detail-image rounded"
+                        />
+                        {% else %}
+                        <div class="placeholder-image rounded d-flex align-items-center justify-content-center">
+                            <div class="text-center text-muted">
+                                <i class="bi bi-image" style="font-size: 3rem"></i>
+                                <p class="mb-0 mt-1">No image uploaded</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-muted"><i class="bi bi-card-text"></i> Description</h6>
+                        <p class="fs-6">{{ item['description'] }}</p>
+                    </div>
+
+                    <!-- Info Grid -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <div class="info-box p-3 rounded">
+                                <small class="text-muted d-block"><i class="bi bi-geo-alt-fill"></i> Location</small>
+                                <span class="fw-semibold">{{ item['location'] }}</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="info-box p-3 rounded">
+                                <small class="text-muted d-block"><i class="bi bi-clock"></i> Posted</small>
+                                <span class="fw-semibold">{{ item['created_at'] }}</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="info-box p-3 rounded">
+                                <small class="text-muted d-block"><i class="bi bi-person"></i> Contact</small>
+                                <span class="fw-semibold">{{ item['contact'] }}</span>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="info-box p-3 rounded">
+                                <small class="text-muted d-block"><i class="bi bi-info-circle"></i> Status</small>
+                                <span class="fw-semibold">{{ item['status'] }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex flex-wrap gap-2">
+                        <!-- WhatsApp / Contact button -->
+                        {% set phone = item['contact']|replace(' ', '')|replace('-', '')|replace('+', '') %}
+                        {% if phone and phone.isdigit() %}
+                        <a href="https://wa.me/{{ phone }}" target="_blank" class="btn btn-success fw-semibold">
+                            <i class="bi bi-whatsapp"></i> Contact on WhatsApp
+                        </a>
+                        {% else %}
+                        <a href="mailto:{{ item['contact'] }}" class="btn btn-primary fw-semibold">
+                            <i class="bi bi-envelope"></i> Contact Owner
+                        </a>
+                        {% endif %}
+
+                        <!-- Resolve button -->
+                        {% if item['status'] != 'Resolved' %}
+                        <form method="POST" action="{{ url_for('resolve', item_id=item['id']) }}" class="d-inline"
+                              onsubmit="return confirm('Are you sure this item has been returned?')">
+                            <button type="submit" class="btn btn-outline-secondary fw-semibold">
+                                <i class="bi bi-check-circle"></i> Mark as Returned
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-dark fw-semibold">
+                            <i class="bi bi-arrow-left"></i> Back to Feed
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

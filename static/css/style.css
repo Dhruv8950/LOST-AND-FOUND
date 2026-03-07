@@ -1,0 +1,107 @@
+/* ===== Global ===== */
+body {
+    background-color: #f5f6fa;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+/* ===== Navbar ===== */
+.bg-navbar {
+    background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+}
+
+/* ===== Search bar ===== */
+.search-form .input-group {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+.search-form .form-control:focus {
+    box-shadow: none;
+}
+
+/* ===== Filter bar ===== */
+.filter-bar .btn-sm {
+    border-radius: 20px;
+    padding: 0.3rem 1rem;
+}
+.filter-bar .form-select-sm {
+    border-radius: 20px;
+}
+
+/* ===== Feed cards ===== */
+.feed-card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.feed-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+}
+.feed-card .card-title {
+    font-weight: 700;
+}
+.feed-card .badge {
+    font-weight: 600;
+    font-size: 0.75rem;
+}
+
+/* ===== Stats card (sidebar) ===== */
+.stats-card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    position: sticky;
+    top: 80px;
+}
+
+/* ===== Detail page ===== */
+.detail-card {
+    border: none;
+    border-radius: 0.75rem;
+}
+.detail-image {
+    max-width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    border: 1px solid #e9ecef;
+}
+.placeholder-image {
+    width: 100%;
+    height: 260px;
+    background-color: #e9ecef;
+}
+
+/* ===== Info boxes on detail page ===== */
+.info-box {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+}
+
+/* ===== Image preview on post form ===== */
+#imagePreview img {
+    max-width: 200px;
+    border-radius: 0.5rem;
+    border: 1px solid #dee2e6;
+}
+
+/* ===== Admin table ===== */
+.admin-table th {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.admin-table td {
+    font-size: 0.9rem;
+}
+
+/* ===== Responsive tweaks ===== */
+@media (max-width: 576px) {
+    .detail-image {
+        max-height: 280px;
+    }
+    .placeholder-image {
+        height: 180px;
+    }
+}

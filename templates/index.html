@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Campus Lost &amp; Found</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    />
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css"
+        rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-navbar sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('index') }}">
+            <i class="bi bi-search-heart"></i> Campus Lost &amp; Found
+        </a>
+        <a href="{{ url_for('post') }}" class="btn btn-light btn-sm fw-semibold">
+            <i class="bi bi-plus-circle"></i> New Post
+        </a>
+    </div>
+</nav>
+
+<!-- Flash messages -->
+<div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+</div>
+
+<!-- ========== SEARCH BAR ========== -->
+<div class="container mt-3">
+    <form method="GET" action="{{ url_for('index') }}" class="search-form">
+        <div class="input-group">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+            <input
+                type="text"
+                name="search"
+                class="form-control border-start-0"
+                placeholder="Search lost items… e.g. wallet, keys, ID card"
+                value="{{ search }}"
+            />
+            <!-- preserve filters while searching -->
+            {% if selected_type %}
+            <input type="hidden" name="type" value="{{ selected_type }}" />
+            {% endif %}
+            {% if selected_location %}
+            <input type="hidden" name="location" value="{{ selected_location }}" />
+            {% endif %}
+            <button class="btn btn-primary" type="submit">Search</button>
+        </div>
+    </form>
+</div>
+
+<!-- ========== FILTERS ========== -->
+<div class="container mt-3">
+    <div class="d-flex flex-wrap gap-2 align-items-center filter-bar">
+        <span class="text-muted fw-semibold me-1"><i class="bi bi-funnel"></i> Filter:</span>
+
+        <a href="{{ url_for('index', search=search) }}"
+           class="btn btn-sm {{ 'btn-dark' if not selected_type else 'btn-outline-dark' }}">All</a>
+
+        <a href="{{ url_for('index', type='Lost', search=search, location=selected_location) }}"
+           class="btn btn-sm {{ 'btn-danger' if selected_type == 'Lost' else 'btn-outline-danger' }}">Lost</a>
+
+        <a href="{{ url_for('index', type='Found', search=search, location=selected_location) }}"
+           class="btn btn-sm {{ 'btn-success' if selected_type == 'Found' else 'btn-outline-success' }}">Found</a>
+
+        <select
+            id="locationFilter"
+            class="form-select form-select-sm w-auto"
+            onchange="applyLocationFilter(this.value)"
+        >
+            <option value="">All Locations</option>
+            {% for loc in locations %}
+            <option value="{{ loc }}" {{ 'selected' if selected_location == loc }}>{{ loc }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<!-- ========== MAIN CONTENT ========== -->
+<div class="container mt-4 mb-5">
+    <div class="row g-4">
+
+        <!-- ---- Feed Column ---- -->
+        <div class="col-lg-8">
+            {% if items|length == 0 %}
+            <div class="text-center text-muted py-5">
+                <i class="bi bi-inbox" style="font-size:3rem"></i>
+                <p class="mt-2">No items found. Be the first to post!</p>
+            </div>
+            {% endif %}
+
+            {% for item in items %}
+            <div class="card feed-card mb-3">
+                <div class="card-body">
+                    <!-- Badges row -->
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        {% if item['type'] == 'Lost' %}
+                        <span class="badge bg-danger"><i class="bi bi-exclamation-triangle"></i> Lost</span>
+                        {% else %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> Found</span>
+                        {% endif %}
+                        <span class="badge bg-primary"><i class="bi bi-geo-alt"></i> {{ item['location'] }}</span>
+                        {% if item['status'] == 'Resolved' %}
+                        <span class="badge bg-secondary"><i class="bi bi-check-all"></i> Item Returned</span>
+                        {% endif %}
+                    </div>
+
+                    <!-- Title -->
+                    <h5 class="card-title mb-1">{{ item['title'] }}</h5>
+
+                    <!-- Truncated description -->
+                    <p class="card-text text-muted mb-2">
+                        {{ item['description'][:120] }}{% if item['description']|length > 120 %}…{% endif %}
+                    </p>
+
+                    <!-- Footer row -->
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted"><i class="bi bi-clock"></i> {{ time_ago(item['created_at']) }}</small>
+                        <a href="{{ url_for('item_detail', item_id=item['id']) }}" class="btn btn-outline-primary btn-sm">
+                            View Details <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- ---- Stats Sidebar ---- -->
+        <div class="col-lg-4">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart-line"></i> Most Lost Locations</h6>
+                    {% if stats|length == 0 %}
+                    <p class="text-muted small">No data yet.</p>
+                    {% endif %}
+                    {% for row in stats %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span><i class="bi bi-geo-alt-fill text-danger"></i> {{ row['location'] }}</span>
+                        <span class="badge bg-danger rounded-pill">{{ row['cnt'] }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Quick-post CTA -->
+            <div class="card mt-3 border-0 bg-light text-center p-4">
+                <p class="mb-2 fw-semibold">Lost or found something?</p>
+                <a href="{{ url_for('post') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-circle"></i> Create a Post
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
